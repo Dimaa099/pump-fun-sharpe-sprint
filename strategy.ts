@@ -90,39 +90,39 @@ export interface Params {
 
 export const DEFAULT_PARAMS: Params = {
   window: 40,
-  minNetSol: 2.0,
-  minBuys: 5,
-  minBuyers: 6,
-  minPriceUp: 0.06,
-  maxPriceUp: 0.7,
+  minNetSol: 3.0,
+  minBuys: 6,
+  minBuyers: 8,
+  minPriceUp: 0.08,
+  maxPriceUp: 0.6,
   nearHigh: 0.97,
-  maxBuyerShare: 0.5,
-  minReserveSol: 6,
+  maxBuyerShare: 0.45,
+  minReserveSol: 8,
   maxReserveSol: 70,
   minAgeSlots: 300,
   stakeSol: 0.03,
   minBuySol: 0.011,
   buySlipBps: 1200,
-  takeProfit: 0.12,
-  stopLoss: 0.08,
-  trailArm: 0.06,
-  trailDrop: 0.06,
+  takeProfit: 0.15,
+  stopLoss: 0.07,
+  trailArm: 0.05,
+  trailDrop: 0.05,
   fadeWindow: 20,
   fadeNetSol: 1000,
-  maxHoldSlots: 350,
+  maxHoldSlots: 300,
   cooldownSlots: 250,
   maxEntriesPerCurve: 1,
   maxMainOpen: 3,
-  maxExposureSol: 0.15,
-  hourlyTargetSol: 0.01,
+  maxExposureSol: 0.12,
+  hourlyTargetSol: 0.008,
   flattenLeadSecs: 0,
   probeSol: 0.011,
-  probeMinReserveSol: 8,
+  probeMinReserveSol: 12,
   probeMaxHoldSlots: 80,
   probeTakeProfit: 0.03,
   probeStopLoss: 0.03,
-  probesPerHour: 2,
-  maxProbesOpen: 2,
+  probesPerHour: 1,
+  maxProbesOpen: 1,
 };
 
 const LAMPORTS = 1_000_000_000;
@@ -407,7 +407,7 @@ export function createStrategy(p: Params = DEFAULT_PARAMS) {
       if (firstBlockTime !== null && lastBlockTime !== null && slotsLeft > 0 && probesOpen < p.maxProbesOpen) {
         const elapsedHours = Math.max(0, (lastBlockTime - firstBlockTime) / 3600);
         const wanted = Math.floor(elapsedHours * p.probesPerHour) + 2;
-        if (roundTripMints.size < 22 && roundTripMints.size + probesOpen < wanted) {
+        if (roundTripMints.size < 21 && roundTripMints.size + probesOpen < wanted) {
           for (const mint of traded) {
             if (orders.length >= orderCap || slotsLeft <= 0 || probesOpen >= p.maxProbesOpen) break;
             if (held.has(mint) || pendingMints.has(mint) || state.positions.has(mint)) continue;
