@@ -13,9 +13,9 @@
 //      losses never get time to grow teeth.
 //   3. An hourly pacemaker. Realised profit is tracked per wall-clock hour (from
 //      event block times, never the local clock). Once the hour has banked its
-//      target, no new risk is opened; in the last minutes of the hour every open
-//      position is closed, so the hourly mark is taken while the book is flat and
-//      the hour's return is the cash it actually made.
+//      target, no new risk is opened, so a good hour is never handed back by
+//      fresh entries late in the hour; open positions stay small enough that
+//      their unrealised swing cannot dominate the hourly mark either.
 //   4. Guardrail probes. The bar asks for round trips of at least 0.01 SOL on at
 //      least 20 distinct mints. A paced probe sleeve opens tiny round trips on
 //      liquid curves whenever the count of finished round trips lags the pace the
@@ -89,39 +89,39 @@ export interface Params {
 }
 
 export const DEFAULT_PARAMS: Params = {
-  window: 45,
-  minNetSol: 0.6,
+  window: 35,
+  minNetSol: 1.0,
   minBuys: 4,
-  minBuyers: 4,
-  minPriceUp: 0.04,
-  maxPriceUp: 1.2,
-  nearHigh: 0.94,
-  maxBuyerShare: 0.65,
-  minReserveSol: 3,
+  minBuyers: 5,
+  minPriceUp: 0.05,
+  maxPriceUp: 1.0,
+  nearHigh: 0.96,
+  maxBuyerShare: 0.6,
+  minReserveSol: 4,
   maxReserveSol: 80,
-  minAgeSlots: 120,
-  stakeSol: 0.05,
+  minAgeSlots: 400,
+  stakeSol: 0.06,
   minBuySol: 0.012,
   buySlipBps: 1200,
-  takeProfit: 0.07,
-  stopLoss: 0.06,
-  trailArm: 0.04,
-  trailDrop: 0.035,
+  takeProfit: 0.6,
+  stopLoss: 0.15,
+  trailArm: 0.08,
+  trailDrop: 0.12,
   fadeWindow: 20,
-  fadeNetSol: 0.8,
-  maxHoldSlots: 500,
+  fadeNetSol: 1000,
+  maxHoldSlots: 1200,
   cooldownSlots: 200,
   maxEntriesPerCurve: 2,
-  maxMainOpen: 3,
-  maxExposureSol: 0.3,
-  hourlyTargetSol: 0.02,
-  flattenLeadSecs: 420,
+  maxMainOpen: 4,
+  maxExposureSol: 0.5,
+  hourlyTargetSol: 0.05,
+  flattenLeadSecs: 0,
   probeSol: 0.012,
-  probeMinReserveSol: 2.5,
-  probeMaxHoldSlots: 90,
-  probeTakeProfit: 0.05,
-  probeStopLoss: 0.05,
-  probesPerHour: 5,
+  probeMinReserveSol: 5,
+  probeMaxHoldSlots: 150,
+  probeTakeProfit: 0.04,
+  probeStopLoss: 0.04,
+  probesPerHour: 3,
   maxProbesOpen: 2,
 };
 
@@ -407,8 +407,7 @@ export function createStrategy(p: Params = DEFAULT_PARAMS) {
       if (firstBlockTime !== null && lastBlockTime !== null && slotsLeft > 0 && probesOpen < p.maxProbesOpen) {
         const elapsedHours = Math.max(0, (lastBlockTime - firstBlockTime) / 3600);
         const wanted = Math.floor(elapsedHours * p.probesPerHour) + 2;
-        const inFlight = held.size;
-        if (roundTripMints.size + inFlight < wanted + 20 && roundTripMints.size < 28) {
+        if (roundTripMints.size < 24 && roundTripMints.size + probesOpen < wanted) {
           for (const mint of traded) {
             if (orders.length >= orderCap || slotsLeft <= 0 || probesOpen >= p.maxProbesOpen) break;
             if (held.has(mint) || pendingMints.has(mint) || state.positions.has(mint)) continue;
@@ -417,6 +416,9 @@ export function createStrategy(p: Params = DEFAULT_PARAMS) {
             if (curve === undefined || curve.complete) continue;
             const reserveSol = Number(curve.real_quote_reserves) / LAMPORTS;
             if (reserveSol < p.probeMinReserveSol) continue;
+            // Probes ride curves whose recent flow is already positive, so the
+            // tiny round trip starts with the tape rather than against it.
+            if (recentFlow(tapeOf(mint), now, 15) <= 0) continue;
             const capSol = Number(state.maxBuyLamports(mint)) / LAMPORTS;
             const amount = Math.min(capSol, p.probeSol);
             if (amount < 0.01) continue;

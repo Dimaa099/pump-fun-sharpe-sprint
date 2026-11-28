@@ -9,23 +9,24 @@ than raw PnL: steady, controlled gains beat one lucky moonshot.
 
 How it works:
 
-- **Small, capped exposure** — one main position is 0.05 SOL against the 10 SOL
-  bankroll, at most 3 main positions and 0.30 SOL of open cost at once, so no
+- **Small, capped exposure** — one main position is 0.06 SOL against the 10 SOL
+  bankroll, at most 4 main positions and 0.50 SOL of open cost at once, so no
   single curve can move an hourly equity mark by more than a sliver.
-- **Fast mechanical exits** — +7% take profit, −6% stop loss, a trailing stop
-  that arms at +4% and fires 3.5% under the peak, a flow-fade exit and a
-  500-slot time stop, all checked on every batch.
+- **Patient mechanical exits** — a −15% stop loss, a trailing stop that arms
+  at +8% and fires 12% under the peak, a distant +60% take profit and a
+  1,200-slot time stop, all checked on every batch: winners are allowed to
+  run, losers are cut before they can bend an hour.
 - **An hourly pacemaker** — realised profit is tracked per wall-clock hour from
-  event block times. Once the hour banks its 0.02 SOL target, no new risk is
-  opened; in the last 7 minutes of the hour the book is flattened, so each
-  hourly mark is taken in cash and the hour's return is what it actually made.
-- **Entries with manners** — a curve must be at least 120 slots old, hold
-  3–80 SOL of real reserve, and show net inflow with at least 4 buys from
-  4 distinct buyers, a 4–120% rise sitting near its window high, and no single
-  wallet supplying more than 65% of the buy flow.
-- **A probe sleeve for the bar** — tiny 0.012 SOL round trips on liquid curves,
-  paced at about 5 finished trips per elapsed hour, keep the requirement of
-  round trips ≥ 0.01 SOL on at least 20 distinct mints comfortably covered.
+  event block times. Once the hour banks its 0.05 SOL target, no new risk is
+  opened, so a good hour is never handed back by fresh entries late in it.
+- **Entries with manners** — a curve must be at least 400 slots old, hold
+  4–80 SOL of real reserve, and show at least 1 SOL of net inflow with at
+  least 4 buys from 5 distinct buyers, a 5–100% rise sitting within 4% of its
+  window high, and no single wallet supplying more than 60% of the buy flow.
+- **A probe sleeve for the bar** — tiny 0.012 SOL round trips on liquid curves
+  whose recent flow is already positive, paced at about 3 finished trips per
+  elapsed hour, keep the requirement of round trips ≥ 0.01 SOL on at least
+  20 distinct mints comfortably covered.
 
 Fully deterministic: no clock, no randomness, no network, no environment reads —
 every decision is a pure function of the batches received.
