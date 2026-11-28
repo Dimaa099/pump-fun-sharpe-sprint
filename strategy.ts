@@ -89,39 +89,39 @@ export interface Params {
 }
 
 export const DEFAULT_PARAMS: Params = {
-  window: 35,
-  minNetSol: 1.0,
-  minBuys: 4,
-  minBuyers: 5,
-  minPriceUp: 0.05,
-  maxPriceUp: 1.0,
-  nearHigh: 0.96,
-  maxBuyerShare: 0.6,
-  minReserveSol: 4,
-  maxReserveSol: 80,
-  minAgeSlots: 400,
-  stakeSol: 0.06,
-  minBuySol: 0.012,
+  window: 40,
+  minNetSol: 2.0,
+  minBuys: 5,
+  minBuyers: 6,
+  minPriceUp: 0.06,
+  maxPriceUp: 0.7,
+  nearHigh: 0.97,
+  maxBuyerShare: 0.5,
+  minReserveSol: 6,
+  maxReserveSol: 70,
+  minAgeSlots: 300,
+  stakeSol: 0.03,
+  minBuySol: 0.011,
   buySlipBps: 1200,
-  takeProfit: 0.6,
-  stopLoss: 0.15,
-  trailArm: 0.08,
-  trailDrop: 0.12,
+  takeProfit: 0.12,
+  stopLoss: 0.08,
+  trailArm: 0.06,
+  trailDrop: 0.06,
   fadeWindow: 20,
   fadeNetSol: 1000,
-  maxHoldSlots: 1200,
-  cooldownSlots: 200,
-  maxEntriesPerCurve: 2,
-  maxMainOpen: 4,
-  maxExposureSol: 0.5,
-  hourlyTargetSol: 0.05,
+  maxHoldSlots: 350,
+  cooldownSlots: 250,
+  maxEntriesPerCurve: 1,
+  maxMainOpen: 3,
+  maxExposureSol: 0.15,
+  hourlyTargetSol: 0.01,
   flattenLeadSecs: 0,
-  probeSol: 0.012,
-  probeMinReserveSol: 5,
-  probeMaxHoldSlots: 150,
-  probeTakeProfit: 0.04,
-  probeStopLoss: 0.04,
-  probesPerHour: 3,
+  probeSol: 0.011,
+  probeMinReserveSol: 8,
+  probeMaxHoldSlots: 80,
+  probeTakeProfit: 0.03,
+  probeStopLoss: 0.03,
+  probesPerHour: 2,
   maxProbesOpen: 2,
 };
 
@@ -407,7 +407,7 @@ export function createStrategy(p: Params = DEFAULT_PARAMS) {
       if (firstBlockTime !== null && lastBlockTime !== null && slotsLeft > 0 && probesOpen < p.maxProbesOpen) {
         const elapsedHours = Math.max(0, (lastBlockTime - firstBlockTime) / 3600);
         const wanted = Math.floor(elapsedHours * p.probesPerHour) + 2;
-        if (roundTripMints.size < 24 && roundTripMints.size + probesOpen < wanted) {
+        if (roundTripMints.size < 22 && roundTripMints.size + probesOpen < wanted) {
           for (const mint of traded) {
             if (orders.length >= orderCap || slotsLeft <= 0 || probesOpen >= p.maxProbesOpen) break;
             if (held.has(mint) || pendingMints.has(mint) || state.positions.has(mint)) continue;
